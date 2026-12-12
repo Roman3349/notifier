@@ -1,0 +1,81 @@
+<style class="tracy-debug">
+	#tracy-debug .contributte-NotifierPanel td {
+		white-space: nowrap;
+	}
+
+	#tracy-debug .contributte-NotifierPanel td.contributte-NotifierPanel-subject {
+		white-space: normal;
+		min-width: 20em;
+	}
+</style>
+
+<h1>Notifier</h1>
+
+<div class="tracy-inner contributte-NotifierPanel">
+	<div class="tracy-inner-container">
+		<h2>Messages (3)</h2>
+					<table class="tracy-sortable">
+				<tr>
+					<th>#</th>
+					<th>State</th>
+					<th>Type</th>
+					<th>Transport</th>
+					<th>Recipient</th>
+					<th>Subject</th>
+					<th>Message ID</th>
+				</tr>
+									<tr>
+						<td>1</td>
+						<td style="color: #2a6496; font-weight: bold">queued</td>
+						<td title="Symfony\Component\Notifier\Message\ChatMessage">ChatMessage</td>
+						<td>–</td>
+						<td>–</td>
+						<td class="contributte-NotifierPanel-subject">
+							Queued &lt;message&gt;														<pre class="tracy-dump tracy-light" data-tracy-snapshot='%A%'
+><span class="tracy-toggle tracy-collapsed" data-tracy-dump='{"ref":%d%}'><span class="tracy-dump-object">Symfony\Component\Notifier\Message\<b>ChatMessage</b></span> <span class="tracy-dump-hash">#%d%</span></span></pre>
+						</td>
+						<td>–</td>
+					</tr>
+									<tr>
+						<td>2</td>
+						<td style="color: #3c763d; font-weight: bold">sent</td>
+						<td title="Symfony\Component\Notifier\Message\ChatMessage">ChatMessage</td>
+						<td>slack</td>
+						<td>–</td>
+						<td class="contributte-NotifierPanel-subject">
+							Sent message														<pre class="tracy-dump tracy-light" data-tracy-snapshot='%A%'
+><span class="tracy-toggle tracy-collapsed" data-tracy-dump='{"ref":%d%}'><span class="tracy-dump-object">Symfony\Component\Notifier\Message\<b>ChatMessage</b></span> <span class="tracy-dump-hash">#%d%</span></span></pre>
+						</td>
+						<td>1234.5678</td>
+					</tr>
+									<tr>
+						<td>3</td>
+						<td style="color: #cd1818; font-weight: bold">failed</td>
+						<td title="Symfony\Component\Notifier\Message\SmsMessage">SmsMessage</td>
+						<td>–</td>
+						<td>+420123456789</td>
+						<td class="contributte-NotifierPanel-subject">
+							Failed message															<br><b>RuntimeException:</b> Invalid &quot;token&quot;														<pre class="tracy-dump tracy-light" data-tracy-snapshot='%A%'
+><span class="tracy-toggle tracy-collapsed" data-tracy-dump='{"ref":%d%}'><span class="tracy-dump-object">Symfony\Component\Notifier\Message\<b>SmsMessage</b></span> <span class="tracy-dump-hash">#%d%</span></span></pre>
+						</td>
+						<td>–</td>
+					</tr>
+							</table>
+		
+		<h2>Transports</h2>
+					<table>
+				<tr>
+					<th>Group</th>
+					<th>Transports</th>
+				</tr>
+									<tr>
+						<td>chatter</td>
+						<td>slack, teams</td>
+					</tr>
+									<tr>
+						<td>texter</td>
+						<td>sms</td>
+					</tr>
+							</table>
+			</div>
+</div>

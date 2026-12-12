@@ -1,0 +1,86 @@
+{
+  "name": "contributte/notifier",
+  "description": "Symfony Notifier integration for Nette Framework",
+  "keywords": [
+    "nette",
+    "symfony",
+    "notifier",
+    "notification",
+    "chat",
+    "sms",
+    "push",
+    "contributte"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "homepage": "https://github.com/contributte/notifier",
+  "authors": [
+    {
+      "name": "Roman Ondráček",
+      "homepage": "https://github.com/Roman3349"
+    }
+  ],
+  "require": {
+    "php": ">=8.2",
+    "nette/di": "^3.1.8",
+    "nette/schema": "^1.2.5",
+    "psr/container": "^1.1 || ^2.0",
+    "psr/http-client": "^1.0",
+    "psr/http-factory": "^1.0",
+    "symfony/event-dispatcher": "^7.4 || ^8.0",
+    "symfony/notifier": "^7.4 || ^8.0"
+  },
+  "require-dev": {
+    "contributte/guzzlette": "^3.5",
+    "contributte/messenger": "^0.3",
+    "contributte/phpstan": "^0.3.1",
+    "contributte/qa": "^0.4",
+    "contributte/tester": "^0.4.1",
+    "guzzlehttp/guzzle": "^7.5",
+    "guzzlehttp/psr7": "^2.7",
+    "nette/mail": "^4.0",
+    "symfony/discord-notifier": "^7.4 || ^8.0",
+    "symfony/http-client": "^7.4 || ^8.0",
+    "symfony/mattermost-notifier": "^7.4 || ^8.0",
+    "symfony/microsoft-teams-notifier": "^7.4.14 || ^8.0.14",
+    "symfony/ntfy-notifier": "^7.4 || ^8.0",
+    "symfony/slack-notifier": "^7.4 || ^8.0",
+    "symfony/sms-sluzba-notifier": "^7.4 || ^8.0",
+    "symfony/telegram-notifier": "^7.4.18 || ^8.1.6",
+    "tracy/tracy": "^2.10"
+  },
+  "conflict": {
+    "contributte/messenger": "<0.3"
+  },
+  "suggest": {
+    "contributte/event-dispatcher": "Shared event dispatcher, to handle sent and failed notifier messages by application subscribers",
+    "contributte/guzzlette": "PSR-18 HTTP client (Guzzle) used by the transports",
+    "contributte/messenger": "Asynchronous sending of chat, SMS, push and e-mail messages",
+    "nette/mail": "E-mail channel",
+    "symfony/slack-notifier": "Slack chatter transport (or any other Symfony Notifier bridge)",
+    "tracy/tracy": "Tracy panel with sent notifications"
+  },
+  "autoload": {
+    "psr-4": {
+      "Contributte\\Notifier\\": "src"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests"
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-master": "0.1.x-dev"
+    }
+  }
+}

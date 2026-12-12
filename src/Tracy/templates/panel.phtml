@@ -1,0 +1,79 @@
+<?php declare(strict_types = 1);
+
+use Contributte\Notifier\Tracy\LoggedMessage;
+use Contributte\Notifier\Tracy\NotifierPanel;
+use Tracy\Dumper;
+use Tracy\Helpers;
+
+/** @var NotifierPanel $this */
+$messages = $this->getMessages();
+$transports = $this->getTransports();
+?>
+<style class="tracy-debug">
+	#tracy-debug .contributte-NotifierPanel td {
+		white-space: nowrap;
+	}
+
+	#tracy-debug .contributte-NotifierPanel td.contributte-NotifierPanel-subject {
+		white-space: normal;
+		min-width: 20em;
+	}
+</style>
+
+<h1>Notifier</h1>
+
+<div class="tracy-inner contributte-NotifierPanel">
+	<div class="tracy-inner-container">
+		<h2>Messages (<?= count($messages) ?>)</h2>
+		<?php if ($messages === []): ?>
+			<p>No messages have been sent.</p>
+		<?php else: ?>
+			<table class="tracy-sortable">
+				<tr>
+					<th>#</th>
+					<th>State</th>
+					<th>Type</th>
+					<th>Transport</th>
+					<th>Recipient</th>
+					<th>Subject</th>
+					<th>Message ID</th>
+				</tr>
+				<?php foreach ($messages as $index => $logged): ?>
+					<tr>
+						<td><?= $index + 1 ?></td>
+						<td style="color: <?= $logged->state->getColor() ?>; font-weight: bold"><?= Helpers::escapeHtml($logged->state->value) ?></td>
+						<td title="<?= Helpers::escapeHtml($logged->message::class) ?>"><?= Helpers::escapeHtml(substr(strrchr('\\' . $logged->message::class, '\\'), 1)) ?></td>
+						<td><?= Helpers::escapeHtml($logged->transport ?? $logged->message->getTransport() ?? '–') ?></td>
+						<td><?= Helpers::escapeHtml($logged->message->getRecipientId() ?? '–') ?></td>
+						<td class="contributte-NotifierPanel-subject">
+							<?= Helpers::escapeHtml($logged->message->getSubject()) ?>
+							<?php if ($logged->error !== null): ?>
+								<br><b><?= Helpers::escapeHtml($logged->error::class) ?>:</b> <?= Helpers::escapeHtml($logged->error->getMessage()) ?>
+							<?php endif ?>
+							<?= Dumper::toHtml($logged->message, [Dumper::COLLAPSE => true, Dumper::DEPTH => 4, Dumper::KEYS_TO_HIDE => ['password', 'token', 'secret', 'auth', 'authorization']]) ?>
+						</td>
+						<td><?= Helpers::escapeHtml($logged->messageId ?? '–') ?></td>
+					</tr>
+				<?php endforeach ?>
+			</table>
+		<?php endif ?>
+
+		<h2>Transports</h2>
+		<?php if ($transports === []): ?>
+			<p>No transports are configured.</p>
+		<?php else: ?>
+			<table>
+				<tr>
+					<th>Group</th>
+					<th>Transports</th>
+				</tr>
+				<?php foreach ($transports as $group => $names): ?>
+					<tr>
+						<td><?= Helpers::escapeHtml($group) ?></td>
+						<td><?= Helpers::escapeHtml(implode(', ', $names)) ?></td>
+					</tr>
+				<?php endforeach ?>
+			</table>
+		<?php endif ?>
+	</div>
+</div>
