@@ -176,6 +176,53 @@ A channel is registered when its transports are configured. Notifications and th
 
 The browser channel and the e-mail channel of Symfony Notifier are not supported, they depend on Symfony HttpFoundation and Symfony Mailer.
 
+### Custom channels
+
+An application can add its own channels, e.g. one storing notifications in a database to show them in the application. A custom channel implements `Symfony\Component\Notifier\Channel\ChannelInterface` and is registered under its name by a class name, a statement or a service reference (`@service`); its constructor dependencies are autowired. The channel policy and notifications refer to it by the name like to the other channels:
+
+```neon
+notifier:
+	channels:
+		log: App\Notifications\LogChannel
+	channelPolicy:
+		low: [log]
+		high: [log, chat/slack]
+```
+
+```php
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Notifier\Channel\ChannelInterface;
+use Symfony\Component\Notifier\Notification\Notification;
+use Symfony\Component\Notifier\Recipient\RecipientInterface;
+
+final class LogChannel implements ChannelInterface
+{
+
+	public function __construct(
+		private readonly LoggerInterface $logger,
+	)
+	{
+	}
+
+	/**
+	 * Logs the notification, the recipient is a NoRecipient instance if the notification is sent without recipients
+	 */
+	public function notify(Notification $notification, RecipientInterface $recipient, ?string $transportName = null): void
+	{
+		$this->logger->notice($notification->getSubject(), [
+			'content' => $notification->getContent(),
+			'importance' => $notification->getImportance(),
+		]);
+	}
+
+	public function supports(Notification $notification, RecipientInterface $recipient): bool
+	{
+		return true;
+	}
+
+}
+```
+
 ## Usage
 
 ### Chatter and texter

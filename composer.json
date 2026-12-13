@@ -39,6 +39,7 @@
     "guzzlehttp/guzzle": "^7.5",
     "guzzlehttp/psr7": "^2.7",
     "nette/mail": "^4.0",
+    "psr/log": "^2.0 || ^3.0",
     "symfony/discord-notifier": "^7.4 || ^8.0",
     "symfony/http-client": "^7.4 || ^8.0",
     "symfony/mattermost-notifier": "^7.4 || ^8.0",

@@ -25,6 +25,7 @@ use stdClass;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\Notifier\Channel\ChannelInterface;
 use Symfony\Component\Notifier\Channel\ChannelPolicy;
 use Symfony\Component\Notifier\Chatter;
 use Symfony\Component\Notifier\Event\FailedMessageEvent;
@@ -81,6 +82,7 @@ final class NotifierExtension extends CompilerExtension
 				'from' => Expect::string()->nullable()->dynamic(),
 				'subjectPrefix' => Expect::string()->nullable()->dynamic(),
 			]),
+			'channels' => Expect::arrayOf(clone $service, Expect::string()),
 			'channelPolicy' => Expect::arrayOf(
 				Expect::listOf(Expect::string())->before(static fn (mixed $channels): mixed => is_string($channels) ? [$channels] : $channels),
 				Expect::string(),
@@ -192,6 +194,25 @@ final class NotifierExtension extends CompilerExtension
 			$this->addMessageHandler($channelTransports, $channelsOfTransports, $bus);
 		}
 
+		// Custom channels
+		foreach ($config->channels as $name => $channel) {
+			if (isset($channels[$name])) {
+				throw new LogicalException(sprintf('Notifier channel "%s" is already registered by its transports, choose another name of the custom channel.', $name));
+			}
+
+			if (is_string($channel) && str_starts_with($channel, '@')) {
+				$channels[$name] = substr($channel, 1);
+
+				continue;
+			}
+
+			$channels[$name] = $this->prefix('channel.' . $name);
+			$builder->addDefinition($channels[$name])
+				->setType(ChannelInterface::class)
+				->setFactory($channel)
+				->setAutowired(false);
+		}
+
 		// Notifier
 		$builder->addDefinition($this->prefix('channelLocator'))
 			->setFactory(ChannelLocator::class, ['@container', $channels])
@@ -201,7 +222,7 @@ final class NotifierExtension extends CompilerExtension
 			foreach ($policyChannels as $policyChannel) {
 				$channelName = explode('/', $policyChannel, 2)[0];
 				if (!isset($channels[$channelName])) {
-					throw new LogicalException(sprintf('Notifier channel "%s" of the "%s" importance is not available (available channels: "%s"), configure its transports.', $channelName, $importance, implode('", "', array_keys($channels))));
+					throw new LogicalException(sprintf('Notifier channel "%s" of the "%s" importance is not available (available channels: "%s"), configure its transports or register it in "channels".', $channelName, $importance, implode('", "', array_keys($channels))));
 				}
 			}
 		}

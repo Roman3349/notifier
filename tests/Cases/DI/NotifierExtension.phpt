@@ -213,7 +213,7 @@ Toolkit::test(static function (): void {
 				default: null://null
 		channelPolicy:
 			high: [chat/default, email]
-	'), LogicalException::class, 'Notifier channel "email" of the "high" importance is not available (available channels: "chat"), configure its transports.');
+	'), LogicalException::class, 'Notifier channel "email" of the "high" importance is not available (available channels: "chat"), configure its transports or register it in "channels".');
 });
 
 // Application event dispatcher is used if there is any

@@ -7,6 +7,7 @@
 use Contributte\Tester\Toolkit;
 use Nette\Mail\Message;
 use Symfony\Component\Notifier\Message\ChatMessage;
+use Symfony\Component\Notifier\Notification\Notification;
 use Symfony\Component\Notifier\Notifier;
 use Symfony\Component\Notifier\Recipient\Recipient;
 use Tester\Assert;
@@ -15,6 +16,7 @@ use Tests\Fixtures\Docs\OrderNotifier;
 use Tests\Fixtures\Docs\OrderShippedNotification;
 use Tests\Fixtures\FakeMailer;
 use Tests\Fixtures\FakeTransport;
+use Tests\Fixtures\MemoryLogger;
 use Tests\Toolkit\Containers;
 
 require_once __DIR__ . '/../../bootstrap.php';
@@ -64,4 +66,33 @@ Toolkit::test(static function (): void {
 	);
 	Assert::same('Order 123 is on its way.', $mails[0]->getBody());
 	Assert::same('<p>Order &lt;123&gt; is on its way.</p>', $mails[2]->getHtmlBody());
+});
+
+// Custom channel
+Toolkit::test(static function (): void {
+	FakeTransport::$messages = [];
+	$container = Containers::create('
+	notifier:
+		transportFactories:
+			- Tests\Fixtures\FakeTransportFactory
+		chatter:
+			transports:
+				slack: fake://slack
+		channels:
+			log: Tests\Fixtures\Docs\LogChannel
+		channelPolicy:
+			low: [log]
+			high: [log, chat/slack]
+	services:
+		- Tests\Fixtures\MemoryLogger
+	');
+
+	$notifier = $container->getByType(Notifier::class);
+	$notifier->send((new Notification('Order 123 has been shipped'))->content('Order 123 is on its way.')->importance(Notification::IMPORTANCE_LOW));
+	$notifier->send((new Notification('Payment of order 123 has failed'))->importance(Notification::IMPORTANCE_HIGH));
+
+	$logger = $container->getByType(MemoryLogger::class);
+	Assert::same(['Order 123 has been shipped', 'Payment of order 123 has failed'], array_column($logger->records, 'message'));
+	Assert::same(['content' => 'Order 123 is on its way.', 'importance' => 'low'], $logger->records[0]['context']);
+	Assert::count(1, FakeTransport::$messages);
 });
