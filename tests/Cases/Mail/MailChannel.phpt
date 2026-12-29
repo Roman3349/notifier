@@ -186,6 +186,7 @@ Toolkit::test(static function (): void {
 		'The "typo" transport does not exist (available transports: "nette-mail").',
 	);
 	Assert::false($transport->supports((new MailMessage(new Message()))->transport('typo')));
+	Assert::true($transport->supports(new MailMessage(new Message())));
 	Assert::count(0, $mailer->messages);
 });
 
